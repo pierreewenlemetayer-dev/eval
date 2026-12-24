@@ -4,13 +4,16 @@ const ROOT=path.resolve(__dirname,'..');
 function file(p){return fs.readFileSync(path.join(ROOT,p),'utf8')}
 test.beforeEach(async({page})=>{
  await page.route('**/data/*.json',async route=>{
-   const name=route.request().url().split('/').pop();
-   await route.fulfill({status:200,contentType:'application/json',body:file('data/'+name)});
+   const url=route.request().url(),name=url.split('/').pop();
+   await route.fulfill({status:200,contentType:'application/json',body:file((url.includes('/syntaxe/data/')?'syntaxe/data/':'data/')+name)});
  });
+ await page.route('**/recits/corpus.json',route=>route.fulfill({status:200,contentType:'application/json',body:file('data/recits.json')}));
+ await page.route('**/fonctions/Fonctions_questions.json',route=>route.fulfill({status:200,contentType:'application/json',body:file('fonctions/Fonctions_questions.json')}));
  await page.goto('http://127.0.0.1:8765/');
 });
 async function start(page,{conj=5,nat=5,mode='qcm',correction='progress',keep='no'}={}){
  await page.locator('#name').fill('Élève test');
+ for(const id of ['enableFunc','enableSyn'])if(await page.locator('#'+id).isChecked())await page.locator('#'+id).uncheck();
  await page.locator('#conjCount').selectOption(String(conj));
  await page.locator('#natCount').selectOption(String(nat));
  await page.locator('[name=conjType][value='+mode+']').check();
@@ -189,4 +192,58 @@ test('Entrée valide les réponses du QCM de compréhension',async({page})=>{
  await page.keyboard.press('Enter');
  await expect(page.getByText('Question 2 / 10')).toBeVisible();
  await expect(page.locator('#next')).toHaveText('Valider');
+});
+
+
+test('Syntaxe : réglages, cinq passes, repérage, verrouillage, reprise et note pondérée',async({page})=>{
+ await expect(page.locator('#sectionSyn h3')).toHaveText('4. Analyse des propositions grammaticales');
+ await expect(page.locator('#sectionRec h3')).toHaveText('5. Compréhension de l’écrit');
+ await expect(page.locator('#synCount')).toHaveValue('10');
+ await expect(page.locator('#synLevel')).toHaveValue('0');
+ for(const id of ['enableConj','enableNat','enableFunc','enableRec'])await page.locator('#'+id).uncheck();
+ await page.locator('#name').fill('Élève test');
+ await page.locator('#synCount').selectOption('5');
+ await page.locator('#synLevel').selectOption('3');
+ await page.locator('#begin').click();
+ const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('eval-session-v1')).syn);
+ const token=i=>page.locator('#sx-sentence [data-index="'+i+'"]');
+ const next=()=>page.locator('#sx-next').click();
+ for(let n=0;n<5;n++){
+   const p=(await saved()).phrases[n];
+   expect(p.niveau).toBe(3);
+   for(const v of p.verbes_conjugues)await token(v.mots.at(-1)).click();
+   await next();
+   if(n===0){
+     await page.reload();
+     await page.locator('#resume').click();
+     await expect(page.locator('#sx-next')).toHaveText('Suivant');
+   }
+   await next();
+   const v=p.verbes_conjugues[0].mots.at(-1);
+   await token(v).click();
+   await expect(token(v)).toHaveClass(/verbe-solid/);
+   await expect(token(v)).toHaveClass(/link-mark/);
+   await token(v).click();
+   await expect(token(v)).not.toHaveClass(/link-mark/);
+   const l=p.introducteur?p.introducteur.groupe.filter(i=>i<=Math.max(...p.introducteur.tete)):[];
+   if(l.length)await token(l.at(-1)).click();else await page.locator('#sx-none').click();
+   await next();await next();
+   const [a,b]=p.propositions;
+   await token(a.mots[0]).click();await token(a.mots.at(-1)).click();await next();
+   await expect(token(a.mots[0])).toHaveAttribute('aria-disabled','true');
+   await token(a.mots[0]).click({force:true});
+   expect((await saved()).selection).toHaveLength(0);
+   await token(b.mots[0]).click();await token(b.mots.at(-1)).click();await next();await next();
+   await expect(page.locator('.choice-button')).toHaveCount(7);
+   for(const button of await page.locator('.choice-button').all())await expect(button).toHaveText(/^Proposition /);
+   await page.locator('[data-answer="'+a.nature+'"]').click();await next();
+   await page.locator('[data-answer="'+b.nature+'"]').click();await next();await next();
+   const sub=p.propositions.find(pr=>pr.fonction);
+   if(sub){await page.locator('[data-answer="'+sub.fonction+'"]').click();await next();await next()}
+ }
+ await expect(page.locator('.result')).toHaveText('5 / 5');
+ await expect(page.locator('.sx-skills')).toBeVisible();
+ await page.locator('#go').click();
+ await expect(page.locator('.result')).toHaveText('20 / 20');
+ await expect(page.locator('.result-table')).toContainText('Analyse des propositions grammaticales');
 });

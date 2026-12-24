@@ -3,6 +3,9 @@ on:
   push:
     paths:
       - 'app.js'
+      - 'syntaxe-eval.js'
+      - 'syntaxe-eval.test.js'
+      - 'eval-integration.test.cjs'
       - 'index.html'
       - 'style.css'
       - 'data/**'
@@ -19,9 +22,26 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: pierreewenlemetayer-dev/syntaxe
+          path: syntaxe
+      - uses: actions/checkout@v4
+        with:
+          repository: pierreewenlemetayer-dev/fonctions
+          path: fonctions
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Tester les moteurs Syntaxe et Eval
+        run: |
+          node --test eval-integration.test.cjs
+          mkdir -p "$RUNNER_TEMP/eval-syntaxe-tests/eval"
+          cp syntaxe-eval.js syntaxe-eval.test.js "$RUNNER_TEMP/eval-syntaxe-tests/eval/"
+          cp -r syntaxe "$RUNNER_TEMP/eval-syntaxe-tests/"
+          echo '{"type":"module"}' > "$RUNNER_TEMP/eval-syntaxe-tests/package.json"
+          cd "$RUNNER_TEMP/eval-syntaxe-tests/eval"
+          node --test syntaxe-eval.test.js
       - name: Installer Playwright
         run: npm install --no-audit --no-fund
       - name: Installer Chromium
@@ -37,3 +57,4 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+

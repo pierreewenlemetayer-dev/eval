@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'app.js'
+      - 'syntaxe-eval.js'
+      - 'eval-integration.test.cjs'
       - 'index.html'
       - 'style.css'
       - 'data/**'
@@ -22,8 +24,12 @@ jobs:
         with:
           python-version: '3.12'
       - name: Vérifier la syntaxe JavaScript
-        run: node --check app.js
+        run: |
+          node --check app.js
+          node --check syntaxe-eval.js
+          node --test eval-integration.test.cjs
       - name: Vérifier la cohérence des données
         run: python scripts/check_data.py
       - name: Tester les moteurs avec les corpus réels
         run: node scripts/test_engines.cjs
+

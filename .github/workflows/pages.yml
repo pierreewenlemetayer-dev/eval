@@ -6,6 +6,8 @@ on:
       - 'index.html'
       - 'style.css'
       - 'app.js'
+      - 'syntaxe-eval.js'
+      - 'tests/**'
       - 'data/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
@@ -24,6 +26,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: pierreewenlemetayer-dev/syntaxe
+          path: syntaxe
+      - uses: actions/checkout@v4
+        with:
+          repository: pierreewenlemetayer-dev/fonctions
+          path: fonctions
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -31,12 +44,14 @@ jobs:
         run: |
           test -s index.html
           test -s app.js
+          test -s syntaxe-eval.js
           test -s style.css
           test -s data/conjugaison.json
           test -s data/natures.json
           test -s data/recits.json
           python3 scripts/check_data.py
           node --check app.js
+          node --check syntaxe-eval.js
       - name: Installer les dépendances des tests navigateur
         run: npm install --no-audit --no-fund
       - name: Installer Chromium
@@ -52,8 +67,14 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+      - name: Préparer uniquement les ressources publiques d'Eval
+        run: |
+          mkdir -p "$RUNNER_TEMP/eval-site"
+          cp index.html app.js style.css syntaxe-eval.js "$RUNNER_TEMP/eval-site/"
+          cp -r data "$RUNNER_TEMP/eval-site/"
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: ${{ runner.temp }}/eval-site
       - id: deployment
         uses: actions/deploy-pages@v4
+
