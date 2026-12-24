@@ -65,3 +65,57 @@ button.secondary:not(:disabled):hover{background:#fff2ad;color:var(--dark)}
 .advanced-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:16px}.advanced-actions button{font-size:.8rem;padding:8px 10px}.advanced-actions .advanced-cancel{border:0;background:transparent;color:var(--accent);font-weight:normal;text-decoration:underline;text-underline-offset:3px}.advanced-actions .advanced-cancel:hover{background:transparent}.advanced-status{display:block;flex-basis:100%;order:3;font-size:.8rem;color:#52617d;margin-top:-3px}.advanced-unavailable{opacity:.45;cursor:not-allowed}
 
 .advanced-parent-label{display:inline-flex;align-items:center;gap:8px;cursor:pointer}.advanced-parent-label input{margin:0}.advanced-parent-label input:disabled{cursor:not-allowed}
+
+
+/* Analyse des propositions : marques de Syntaxe, palette et panneau d'Eval. */
+.eval-syntaxe{--sx-turquoise:#a6e2db;--sx-pink:#f5bdd8;--sx-good:#d5f1d9;--sx-bad:#fbd7d9;text-align:center}
+.eval-syntaxe .progress{text-align:left}
+.eval-syntaxe .sx-instruction{line-height:1.4;margin-bottom:20px}
+.eval-syntaxe .sx-work{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:center;min-height:180px}
+.eval-syntaxe .sx-work.with-choices{grid-template-columns:minmax(142px,1fr) minmax(0,2.4fr) minmax(142px,1fr)}
+.eval-syntaxe .sx-work:not(.with-choices) .sx-choices{display:none}
+.eval-syntaxe .sx-sentence-area{min-width:0;width:100%}
+.eval-syntaxe .sx-card{background:#f5f6f9;border:1px solid var(--line);border-radius:13px;min-height:150px;padding:24px 12px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
+.eval-syntaxe .sx-card.sx-correction{margin-top:12px;background:white;min-height:90px;padding:12px}
+.eval-syntaxe .sx-correction .muted{margin:0;font-weight:bold}
+.eval-syntaxe .sentence{font-size:clamp(1.12rem,2.6vw,1.58rem);font-weight:600;line-height:1.95;max-width:100%;overflow-wrap:normal;color:var(--ink)}
+.eval-syntaxe .chunk{display:inline-block;white-space:nowrap;max-width:100%;vertical-align:baseline}
+.eval-syntaxe .token{position:relative;display:inline-block;border:0;border-radius:3px;padding:0;vertical-align:baseline;color:inherit;background:transparent;font:inherit;white-space:nowrap}
+.eval-syntaxe .token[role=button]{cursor:pointer;touch-action:manipulation}
+.eval-syntaxe .token[role=button]:hover{background:#fff1b2}
+.eval-syntaxe .token[role=button]:focus-visible{outline:2px solid #b18b00;outline-offset:2px;z-index:2}
+.eval-syntaxe .punct{white-space:nowrap}
+.eval-syntaxe .space{white-space:pre-wrap}
+.eval-syntaxe .verbe-solid,.eval-syntaxe .verbe-dotted{text-decoration-line:underline;text-underline-offset:.25em;text-decoration-thickness:2px;text-decoration-skip-ink:none}
+.eval-syntaxe .verbe-solid{text-decoration-style:solid}
+.eval-syntaxe .verbe-dotted{text-decoration-style:dotted}
+.eval-syntaxe .link-mark{outline:1.8px solid #252735;outline-offset:2px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.eval-syntaxe .token.turquoise,.eval-syntaxe .space.turquoise{background:var(--sx-turquoise)}
+.eval-syntaxe .token.pink,.eval-syntaxe .space.pink{background:var(--sx-pink)}
+.eval-syntaxe .token.good-mark,.eval-syntaxe .space.good-mark{background:var(--sx-good);color:#254a31}
+.eval-syntaxe .token.bad-mark,.eval-syntaxe .space.bad-mark{background:var(--sx-bad);color:#79202a}
+.eval-syntaxe .sx-choices{display:flex;flex-direction:column;gap:9px}
+.eval-syntaxe button.choice-button{width:100%;min-height:49px;line-height:1.32;padding:10px 6px;font-size:.84rem;white-space:normal;overflow-wrap:anywhere}
+.eval-syntaxe button.choice-button[aria-pressed=true]:not(.correct):not(.wrong){background:#fff3b8;color:var(--ink);border-color:#b78b00;outline:2px solid #b78b00;outline-offset:1px}
+.eval-syntaxe button.choice-button.correct,.eval-syntaxe button.sx-none.correct{background:#217e52;border-color:#217e52;color:white;opacity:1}
+.eval-syntaxe button.choice-button.wrong,.eval-syntaxe button.sx-none.wrong{background:#b33e49;border-color:#b33e49;color:white;opacity:1}
+.eval-syntaxe .sx-none[aria-pressed=true]:not(.correct):not(.wrong){background:#fff3b8;outline:2px solid #b78b00;outline-offset:1px}
+.eval-syntaxe .sx-nature-item{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px;text-align:left;background:white}
+.eval-syntaxe .sx-nature-item span{display:block;font-size:.86rem;margin-top:5px}
+.eval-syntaxe .sx-nature-item.turquoise{border-left:6px solid #67b9b0}
+.eval-syntaxe .sx-nature-item.pink{border-left:6px solid #d99ab9}
+.eval-syntaxe .sx-feedback{line-height:1.5;min-height:1.5em;margin:16px 0 0}
+.eval-syntaxe .sx-actions{justify-content:center;margin-top:12px}
+@media(max-width:760px){
+ .eval-syntaxe .sx-work.with-choices{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px}
+ .eval-syntaxe .sx-work.with-choices .sx-sentence-area{grid-column:1/3;grid-row:1}
+ .eval-syntaxe .sx-work.with-choices #sx-left{grid-column:1;grid-row:2}
+ .eval-syntaxe .sx-work.with-choices #sx-right{grid-column:2;grid-row:2}
+ .eval-syntaxe .sx-card{min-height:110px;padding:15px 8px}
+ .eval-syntaxe .sentence{font-size:clamp(1.04rem,4.4vw,1.4rem)}
+ .eval-syntaxe button.choice-button{font-size:.77rem;min-height:48px}
+}
+
+.eval-syntaxe .sx-link-help{font-size:.82rem;line-height:1.5;margin:12px auto 0;color:#52617d;max-width:480px}
+.eval-syntaxe .sx-link-help summary{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.eval-syntaxe .sx-link-help p{margin:8px 0 0}
