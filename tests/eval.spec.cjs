@@ -75,9 +75,11 @@ test('reprise après correction progressive sans double validation',async({page}
 test('niveaux sans récit désactivés',async({page})=>{
  await page.locator('#storyMode').selectOption('stars');
  await expect(page.locator('#starButtons')).toBeVisible();
- await expect(page.locator('[data-star="9"]')).toBeDisabled();
- await expect(page.locator('[data-star="10"]')).toBeDisabled();
- await expect(page.locator('[data-star="12"]')).toBeDisabled();
+ const levels=new Set(JSON.parse(file('data/recits.json')).map(r=>r.etoiles));
+ for(let n=1;n<=12;n++){
+   const star=page.locator('[data-star="'+n+'"]');
+   if(levels.has(n))await expect(star).toBeEnabled();else await expect(star).toBeDisabled();
+ }
 });
 test('correction différée et texte consultable',async({page})=>{
  await start(page,{correction:'end',keep:'yes'});
@@ -128,7 +130,11 @@ test('les paramètres restent disponibles après une nouvelle évaluation',async
  await expect(page.locator('#storyMode')).toBeVisible();
  await page.locator('#storyMode').selectOption('stars');
  await expect(page.locator('#starButtons')).toBeVisible();
- await expect(page.locator('[data-star="9"]')).toBeDisabled();
+ const levels=new Set(JSON.parse(file('data/recits.json')).map(r=>r.etoiles));
+ for(let n=1;n<=12;n++){
+   const star=page.locator('[data-star="'+n+'"]');
+   if(levels.has(n))await expect(star).toBeEnabled();else await expect(star).toBeDisabled();
+ }
 });
 
 test('douze étoiles, choix par défaut et score non redondant',async({page})=>{
