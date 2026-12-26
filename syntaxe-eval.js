@@ -96,8 +96,17 @@ function choiceLabel(s,key,isFunction){return (isFunction?s.functions:s.labels)[
 function colorsFor(s,ids){
   const m=new Map();ids.forEach((id,j)=>propById(s,id).mots.forEach(i=>m.set(i,j===0?"turquoise":"pink")));return m;
 }
+function boundaryWordsFor(s,ids){
+  const p=current(s),words=new Set();
+  for(const id of ids){
+    const prop=propById(s,id),first=prop.mots[0],last=prop.mots.at(-1);
+    // Les bornes attendues gardent la couleur de sélection, y compris les groupes de liaison solidaires.
+    for(const i of E.expanded(p,new Set([first,last]),"bound1"))if(prop.mots.includes(i))words.add(i);
+  }
+  return words;
+}
 /** Reproduit les sélections et marques du site Syntaxe, sans afficher de réponse avant validation. */
-export function renderSentence(target,s,{interactive=false,verbMode="all",linkMode="all",turquoise=new Set(),pink=new Set(),good=new Set(),bad=new Set(),clauseColors=null,onToggle=()=>{}}={}){
+export function renderSentence(target,s,{interactive=false,verbMode="all",linkMode="all",turquoise=new Set(),pink=new Set(),good=new Set(),bad=new Set(),clauseColors=null,boundaryWords=null,onToggle=()=>{}}={}){
   const p=current(s),l=E.linkWords(p),selection=toSet(s.selection);
   const activeVerbs=p.verbes_conjugues.filter(v=>verbMode==="all"||(verbMode==="selected"&&selection.has(v.mots[0])));
   const solid=new Set(activeVerbs.flatMap(v=>v.mots)),dotted=new Set();
@@ -117,7 +126,10 @@ export function renderSentence(target,s,{interactive=false,verbMode="all",linkMo
         chunk=null;
         const space=document.createElement("span");space.className="space";space.textContent=gap;
         const a=colorAt(previous.id),b=colorAt(i);
-        if(a&&a===b&&(clauseColors||(l.includes(previous.id)&&l.includes(i))))space.classList.add(a);
+        if(a&&a===b&&(clauseColors||(l.includes(previous.id)&&l.includes(i)))){
+          space.classList.add(a);
+          if(boundaryWords&&!(boundaryWords.has(previous.id)&&boundaryWords.has(i)&&l.includes(previous.id)&&l.includes(i)))space.classList.add("clause-interior");
+        }
         if(good.has(previous.id)&&good.has(i))space.classList.add("good-mark");
         if(bad.has(previous.id)&&bad.has(i))space.classList.add("bad-mark");
         const bridge=activeVerbs.find(v=>v.mots[0]<=previous.id&&v.mots.at(-1)>=i);
@@ -130,7 +142,10 @@ export function renderSentence(target,s,{interactive=false,verbMode="all",linkMo
     const el=document.createElement("span");el.textContent=t.texte;el.className=t.cliquable?"token":"punct";
     if(t.cliquable){
       el.dataset.index=i;
-      const c=colorAt(i);if(c)el.classList.add(c);
+      const c=colorAt(i);if(c){
+        el.classList.add(c);
+        if(boundaryWords&&!boundaryWords.has(i))el.classList.add("clause-interior");
+      }
       if(solid.has(i))el.classList.add("verbe-solid");
       else if(dotted.has(i))el.classList.add("verbe-dotted");
       if(selectedLinks.has(i)&&!l.includes(i))el.classList.add("link-mark");
@@ -190,7 +205,7 @@ export function render(root,s,stageNumber,save,done){
   }else if(ph==="bound1"||ph==="bound2"){
     options.turquoise=E.expanded(p,toSet(ph==="bound1"?s.selection:s.firstBounds),"bound1");
     if(ph==="bound2")options.pink=E.expanded(p,c?toSet(s.secondBounds):selection,"bound2");
-    if(c){$("sx-correction").classList.remove("hidden");renderSentence($("sx-correct-sentence"),s,{clauseColors:colorsFor(s,s.bounds.order)})}
+    if(c){$("sx-correction").classList.remove("hidden");renderSentence($("sx-correct-sentence"),s,{clauseColors:colorsFor(s,s.bounds.order),boundaryWords:boundaryWordsFor(s,s.bounds.order)})}
   }else if(isNature){
     if(c){
       options.clauseColors=colorsFor(s,s.bounds.order);

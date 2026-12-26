@@ -92,6 +92,8 @@ button.secondary:not(:disabled):hover{background:#fff2ad;color:var(--dark)}
 .eval-syntaxe .link-mark{outline:1.8px solid #252735;outline-offset:2px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .eval-syntaxe .token.turquoise,.eval-syntaxe .space.turquoise{background:var(--sx-turquoise)}
 .eval-syntaxe .token.pink,.eval-syntaxe .space.pink{background:var(--sx-pink)}
+.eval-syntaxe #sx-correct-sentence .turquoise.clause-interior{background:#d8f2ef}
+.eval-syntaxe #sx-correct-sentence .pink.clause-interior{background:#fbe4ef}
 .eval-syntaxe .token.good-mark,.eval-syntaxe .space.good-mark{background:var(--sx-good);color:#254a31}
 .eval-syntaxe .token.bad-mark,.eval-syntaxe .space.bad-mark{background:var(--sx-bad);color:#79202a}
 .eval-syntaxe .sx-choices{display:flex;flex-direction:column;gap:9px}
